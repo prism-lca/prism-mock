@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PRISM mock – Used in processes</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#f6f6f7; margin:0; color:#18181b; }
+  .banner { background:#fef3c7; padding:8px 16px; font-size:13px; text-align:center; }
+  .wrap { max-width: 900px; margin: 24px auto; }
+  .back { font-size:14px; color:#71717a; text-decoration:none; }
+  .card { background:#fff; border:1px solid #e4e4e7; border-radius:12px; padding:24px; margin-top:12px; }
+  h1 { font-size:20px; margin:0 0 16px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; background:#f4f4f5; padding:8px; border-radius:8px; }
+  .tab { border:0; background:none; padding:6px 12px; border-radius:6px; font-size:14px; cursor:pointer; color:#52525b; }
+  .tab.active { background:#fff; color:#18181b; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .tab.new::after { content:"NEW"; font-size:10px; background:#16a34a; color:#fff; border-radius:4px; padding:1px 4px; margin-left:6px; }
+  .panel { display:none; padding-top:24px; }
+  .panel.active { display:block; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; color:#71717a; font-weight:500; padding:8px; border-bottom:1px solid #e4e4e7; }
+  td { padding:8px; border-bottom:1px solid #f4f4f5; }
+  a.link { color:#2563eb; text-decoration:none; } a.link:hover { text-decoration:underline; }
+  .yes { color:#2563eb; } .no { color:#a1a1aa; }
+  .label { font-size:14px; font-weight:500; margin:0; } .val { font-size:14px; color:#71717a; margin:2px 0 16px; }
+  .help { position:relative; cursor:help; }
+  .help .i { display:inline-block; width:13px; height:13px; border:1.5px solid currentColor; border-radius:50%; font-size:9px; text-align:center; line-height:13px; margin-left:4px; font-style:normal; }
+  .help .tip { display:none; position:absolute; top:24px; left:0; z-index:10; width:250px; background:#18181b; color:#fff; font-weight:400; font-size:12px; line-height:1.4; padding:8px 10px; border-radius:6px; }
+  .help:hover .tip { display:block; }
+  .switch { margin-top:12px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="banner">MOCK with sample data. Not connected to the database.
+  <span class="switch"><label><input type="checkbox" id="before"> Show "before" (without the new tab)</label></span>
+</div>
+<div class="wrap">
+  <a class="back" href="#">← Back to Flows</a>
+  <div class="card">
+    <h1 id="title">Carbon dioxide (CO₂)</h1>
+    <div class="tabs">
+      <button class="tab active" data-p="info">Flow information</button>
+      <button class="tab" data-p="model">Modelling and validation</button>
+      <button class="tab" data-p="admin">Administrative information</button>
+      <button class="tab" data-p="property">Flow property</button>
+      <button class="tab new" data-p="usedIn" id="newtab">Used in processes</button>
+    </div>
+    <div class="panel active" id="info">
+      <p class="label">Base name</p><p class="val" id="basename">Carbon dioxide</p>
+      <p class="label">General comment</p><p class="val">Elementary flow used in the LCA teaching example.</p>
+    </div>
+    <div class="panel" id="model"><p class="label">Type of dataset</p><p class="val" id="type">Elementary flow</p></div>
+    <div class="panel" id="admin"><p class="label">Data set version</p><p class="val">01.00.000</p></div>
+    <div class="panel" id="property">
+      <table><tr><th>Index</th><th>Flow property</th><th>Reference unit</th></tr>
+      <tr><td>0</td><td><a class="link" href="#">Mass</a></td><td>Units of mass (kg)</td></tr></table>
+    </div>
+    <div class="panel" id="usedIn">
+      <table>
+        <thead><tr>
+          <th><span class="help">Process<i class="i">i</i><span class="tip">A step in making a product, like pumping oil or weaving fabric. Click a name to open that step.</span></span></th>
+          <th><span class="help">Role<i class="i">i</i><span class="tip">How this step involves this flow. Output (made by): it comes out of the step, so this is where it comes from. Input (used by): it goes into the step, so this is where it goes next.</span></span></th>
+          <th><span class="help">Amount<i class="i">i</i><span class="tip">How much of this flow the step makes or uses, for one batch of the step's main product.</span></span></th>
+          <th><span class="help">Unit<i class="i">i</i><span class="tip">What the amount is measured in, such as kg for mass.</span></span></th>
+          <th><span class="help">Reference product<i class="i">i</i><span class="tip" style="left:auto;right:0">✓ means this step exists to make this flow (its main product). ✗ means the flow is just an ingredient or a side effect, like pollution.</span></span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:13px;color:#71717a">Try it: click a process name below, then on that process page click a flow to open it. In the real app these are links between pages.</p>
+  <div class="card" id="flowpick" style="font-size:14px">Other sample flows:
+    <a class="link" href="#" data-f="co2">CO₂</a> ·
+    <a class="link" href="#" data-f="fiber">Polyester fiber</a> ·
+    <a class="link" href="#" data-f="oil">Crude oil</a> ·
+    <a class="link" href="#" data-f="wool">Wool (unused)</a>
+  </div>
+</div>
+<script>
+const flows = {
+  co2:   { name:"Carbon dioxide (CO₂)", type:"Elementary flow", rows:[
+            ["Oil extraction","Output",0.2,false],
+            ["Polyester fiber production","Output",5.5,false],
+            ["T-shirt assembly","Output",1,false]]},
+  fiber: { name:"Polyester fiber", type:"Product flow", rows:[
+            ["Polyester fiber production","Output",1,true],
+            ["T-shirt assembly","Input",0.2,false]]},
+  oil:   { name:"Crude oil", type:"Product flow", rows:[
+            ["Oil extraction","Output",1,true],
+            ["Polyester fiber production","Input",1.5,false]]},
+  wool:  { name:"Wool, sheep, at farm", type:"Product flow", rows:[] },
+};
+function show(key){
+  const f = flows[key];
+  document.getElementById("title").textContent = f.name;
+  document.getElementById("basename").textContent = f.name;
+  document.getElementById("type").textContent = f.type;
+  document.getElementById("rows").innerHTML = f.rows.length ? f.rows.map(([p,r,a,ref]) =>
+    `<tr><td><a class="link" href="#" onclick="alert('In the real app this opens the \\'${p}\\' process page.');return false">${p}</a></td>
+     <td>${r==="Output"?"Output (made by)":"Input (used by)"}</td><td>${a}</td><td>Units of mass (kg)</td>
+     <td class="${ref?'yes':'no'}">${ref?'✓':'✗'}</td></tr>`).join("")
+    : `<tr><td colspan="5" style="color:#71717a">No processes use or produce this flow yet.</td></tr>`;
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab,.panel").forEach(e => e.classList.remove("active"));
+  t.classList.add("active"); document.getElementById(t.dataset.p).classList.add("active");
+});
+document.querySelectorAll("[data-f]").forEach(a => a.onclick = e => { e.preventDefault(); show(a.dataset.f); });
+document.getElementById("before").onchange = e => {
+  document.getElementById("newtab").style.display = e.target.checked ? "none" : "";
+  if (e.target.checked) document.querySelector('[data-p="info"]').click();
+};
+show("co2");
+</script>
+</body>
+</html>
