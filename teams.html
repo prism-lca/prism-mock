@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM mock – Team features (proposal)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background:#f6f6f7; margin:0; color:#18181b; }
+  .banner { background:#fef3c7; padding:8px 16px; font-size:13px; text-align:center; display:flex; gap:16px; justify-content:center; align-items:center; flex-wrap:wrap; }
+  .banner select { padding:3px 6px; border-radius:6px; border:1px solid #d4d4d8; }
+  .app { display:flex; min-height:calc(100vh - 38px); }
+  .side { width:220px; background:#fff; border-right:1px solid #e4e4e7; padding:16px 10px; flex-shrink:0; }
+  .side h2 { font-size:15px; margin:4px 10px 14px; }
+  .side .grp { font-size:11px; text-transform:uppercase; color:#a1a1aa; margin:16px 10px 6px; letter-spacing:.04em; }
+  .side a { display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:6px; color:#3f3f46; text-decoration:none; font-size:14px; cursor:pointer; }
+  .side a:hover { background:#f4f4f5; } .side a.on { background:#18181b; color:#fff; }
+  .side .new { font-size:10px; background:#16a34a; color:#fff; border-radius:4px; padding:1px 5px; }
+  .badge-count { background:#dc2626; color:#fff; border-radius:999px; font-size:11px; padding:0 6px; }
+  main { flex:1; padding:24px; max-width:1000px; }
+  .card { background:#fff; border:1px solid #e4e4e7; border-radius:12px; padding:20px 24px; margin-bottom:16px; }
+  h1 { font-size:20px; margin:0 0 4px; } .sub { color:#71717a; font-size:14px; margin:0 0 16px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; color:#71717a; font-weight:500; padding:8px; border-bottom:1px solid #e4e4e7; white-space:nowrap; }
+  td { padding:8px; border-bottom:1px solid #f4f4f5; vertical-align:middle; }
+  .m { color:#71717a; }
+  .btn { border:1px solid #e4e4e7; background:#fff; border-radius:6px; padding:6px 12px; font-size:14px; cursor:pointer; }
+  .btn:hover { background:#f4f4f5; } .btn.primary { background:#18181b; color:#fff; border-color:#18181b; }
+  .btn.danger { color:#dc2626; } .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn.sm { padding:3px 9px; font-size:13px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .between { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  input[type=text], input[type=email], textarea, select.f { padding:8px 10px; border:1px solid #e4e4e7; border-radius:6px; font-size:14px; font-family:inherit; }
+  label.f { display:block; font-size:14px; font-weight:500; margin:12px 0 4px; }
+  .role { display:inline-block; font-size:12px; border-radius:999px; padding:2px 8px; font-weight:500; }
+  .role.Owner { background:#ede9fe; color:#6d28d9; } .role.Admin { background:#dbeafe; color:#1d4ed8; } .role.Member { background:#f4f4f5; color:#52525b; }
+  .pending { background:#fef3c7; color:#92400e; }
+  .teamcard { border:1px solid #e4e4e7; border-radius:10px; padding:14px 16px; cursor:pointer; background:#fff; }
+  .teamcard:hover { border-color:#18181b; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; } .stat { border:1px solid #e4e4e7; border-radius:10px; padding:10px 16px; min-width:130px; }
+  .stat b { font-size:22px; display:block; }
+  .tabs { display:flex; gap:6px; background:#f4f4f5; padding:6px; border-radius:8px; margin:12px 0 16px; flex-wrap:wrap; }
+  .tabs button { border:0; background:none; padding:6px 12px; border-radius:6px; font-size:14px; cursor:pointer; color:#52525b; }
+  .tabs button.on { background:#fff; color:#18181b; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .feed li { padding:8px 0; border-bottom:1px solid #f4f4f5; font-size:14px; list-style:none; }
+  .feed { padding:0; margin:0; } .feed .t { color:#a1a1aa; font-size:12px; margin-left:6px; }
+  .note { font-size:13px; color:#71717a; background:#f4f4f5; border-radius:8px; padding:8px 12px; margin-top:12px; }
+  .lock { font-size:12px; color:#a1a1aa; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#18181b; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; display:none; z-index:99; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:center; justify-content:center; z-index:90; }
+  .modal { background:#fff; border-radius:12px; padding:20px 24px; width:min(460px,92vw); }
+  .chk { display:flex; gap:8px; align-items:flex-start; font-size:14px; padding:4px 0; } .chk input { margin-top:3px; accent-color:#18181b; }
+  a.link { color:#2563eb; text-decoration:none; cursor:pointer; } a.link:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <span><b>MOCK</b> of the proposed PRISM team features, with sample data. Nothing is saved.</span>
+  <label>View as: <select id="who">
+    <option value="kezia">Kezia (Owner)</option>
+    <option value="maya">Maya (Admin)</option>
+    <option value="liam">Liam (Member)</option>
+  </select></label>
+  <a class="link" href="used-in-processes.html">← Part 1 features mock</a>
+</div>
+<div class="app">
+  <nav class="side">
+    <h2>PRISM</h2>
+    <div class="grp">Data</div>
+    <a data-p="open">Open Data</a>
+    <a data-p="teamdata">Team Data <span class="new">NEW</span></a>
+    <a data-p="mydata">My Data</a>
+    <div class="grp">Teams <span class="new" style="margin-left:4px">NEW</span></div>
+    <a data-p="myteams">My Teams <span id="invcount"></span></a>
+    <a data-p="team">Team Overview</a>
+    <a data-p="members">Members</a>
+    <a data-p="activity">Activity</a>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="modal-bg" id="modalbg"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const people = {
+  kezia: { name:"Kezia Suteja", email:"kezia@fitnyc.edu" },
+  maya:  { name:"Maya Chen",    email:"maya@fitnyc.edu" },
+  liam:  { name:"Liam Ortiz",   email:"liam@fitnyc.edu" },
+  ava:   { name:"Ava Patel",    email:"ava@fitnyc.edu" },
+};
+const S = {
+  me: "kezia",
+  page: "myteams",
+  team: "t1",
+  teams: {
+    t1: { name:"Sustainable Apparel Lab", desc:"Class team modeling the life cycle of a T-shirt and a jacket.",
+      members: [
+        { id:"kezia", role:"Owner",  joined:"Nov 20" },
+        { id:"maya",  role:"Admin",  joined:"Nov 21" },
+        { id:"liam",  role:"Member", joined:"Nov 22" },
+      ],
+      pending: [ { email:"ava@fitnyc.edu", sent:"Nov 26", by:"maya" } ],
+      data: [
+        { name:"T-shirt assembly", type:"Process", by:"kezia", when:"Nov 24", links:2 },
+        { name:"Polyester fiber production", type:"Process", by:"maya", when:"Nov 23", links:2 },
+        { name:"Polyester fiber", type:"Flow", by:"maya", when:"Nov 23" },
+        { name:"Carbon dioxide (CO₂)", type:"Flow", by:"liam", when:"Nov 22" },
+      ],
+      activity: [
+        { who:"maya", text:"invited ava@fitnyc.edu", t:"Nov 26" },
+        { who:"kezia", text:"contributed process <b>T-shirt assembly</b> (+2 linked flows)", t:"Nov 24" },
+        { who:"maya", text:"contributed process <b>Polyester fiber production</b> (+2 linked flows)", t:"Nov 23" },
+        { who:"liam", text:"joined the team", t:"Nov 22" },
+        { who:"maya", text:"joined the team", t:"Nov 21" },
+        { who:"kezia", text:"created the team", t:"Nov 20" },
+      ] },
+    t2: { name:"Denim Study Group", desc:"Comparing denim production routes.",
+      members: [ { id:"maya", role:"Owner", joined:"Nov 18" }, { id:"kezia", role:"Member", joined:"Nov 19" } ],
+      pending: [], data: [ { name:"Cotton cultivation", type:"Process", by:"maya", when:"Nov 19", links:1 } ],
+      activity: [ { who:"kezia", text:"joined the team", t:"Nov 19" }, { who:"maya", text:"created the team", t:"Nov 18" } ] },
+  },
+  invites: { liam: [ { team:"Denim Study Group", tid:"t2", from:"maya" } ], kezia: [], maya: [] },
+  mydata: [
+    { name:"Fabric weaving", type:"Process", links:["Polyester fiber", "Polyester fabric"] },
+    { name:"Dyeing and finishing", type:"Process", links:["Polyester fabric", "Water"] },
+  ],
+};
+const $ = id => document.getElementById(id);
+const nm = id => people[id]?.name.split(" ")[0] ?? id;
+const team = () => S.teams[S.team];
+const myRole = (t = team()) => t.members.find(m => m.id === S.me)?.role;
+const can = {
+  invite: r => r === "Owner" || r === "Admin",
+  remove: r => r === "Owner" || r === "Admin",
+  roles:  r => r === "Owner",
+  edit:   r => r === "Owner",
+};
+function toast(msg) { const t = $("toast"); t.innerHTML = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2600); }
+function log(text) { team().activity.unshift({ who:S.me, text, t:"Just now" }); }
+function modal(html) { $("modal").innerHTML = html; $("modalbg").style.display = "flex"; }
+function closeModal() { $("modalbg").style.display = "none"; }
+$("modalbg").onclick = e => { if (e.target.id === "modalbg") closeModal(); };
+function lockNote(action, who) { return `<span class="lock">🔒 Only ${who} can ${action}</span>`; }
+
+function go(p) { S.page = p; render(); }
+document.querySelectorAll(".side a").forEach(a => a.onclick = () => go(a.dataset.p));
+$("who").onchange = e => { S.me = e.target.value; if (!myRole() ) S.team = Object.keys(S.teams).find(k => myRole(S.teams[k])) || S.team; render(); };
+
+const pages = {
+  myteams() {
+    const mine = Object.entries(S.teams).filter(([, t]) => myRole(t));
+    const inv = S.invites[S.me] || [];
+    return `<div class="card"><div class="between"><div><h1>My Teams</h1><p class="sub">Teams you belong to and your role in each.</p></div>
+      <button class="btn primary" onclick="go('create')">+ Create team</button></div>
+      ${inv.length ? `<h3 style="font-size:15px;margin:8px 0">Invitations</h3>${inv.map((v, i) => `<div class="teamcard" style="cursor:default;margin-bottom:8px;border-color:#f59e0b">
+        <div class="between"><div><b>${v.team}</b><div class="m" style="font-size:13px">${nm(v.from)} invited you to join</div></div>
+        <div class="row"><button class="btn primary sm" onclick="acceptInv(${i})">Accept</button><button class="btn sm" onclick="declineInv(${i})">Decline</button></div></div></div>`).join("")}` : ""}
+      <div class="grid" style="margin-top:12px">${mine.map(([k, t]) => `<div class="teamcard" onclick="S.team='${k}';go('team')">
+        <div class="between"><b>${t.name}</b><span class="role ${myRole(t)}">${myRole(t)}</span></div>
+        <div class="m" style="font-size:13px;margin-top:6px">${t.members.length} members · ${t.data.length} shared datasets</div></div>`).join("") || `<p class="m">You're not in a team yet. Create one or ask a team owner to invite you.</p>`}</div>
+      <div class="note">Joining is <b>invitation only</b>: an Owner or Admin invites you by email, and the invite shows up here.</div></div>`;
+  },
+  create() {
+    return `<div class="card"><h1>Create Team</h1><p class="sub">You'll become the team's Owner.</p>
+      <label class="f">Team name</label><input type="text" id="tname" style="width:100%" placeholder="e.g. Footwear LCA Group">
+      <label class="f">Description</label><textarea id="tdesc" rows="3" style="width:100%" placeholder="What is this team working on?"></textarea>
+      <div class="row" style="margin-top:16px"><button class="btn primary" onclick="createTeam()">Create team</button><button class="btn" onclick="go('myteams')">Cancel</button></div></div>`;
+  },
+  team() {
+    const t = team(), r = myRole();
+    return `<div class="card"><div class="between"><div><h1>${t.name}</h1><p class="sub">${t.desc}</p></div>
+      <div class="row"><span class="role ${r}">You: ${r}</span>${can.edit(r) ? `<button class="btn sm" onclick="editTeam()">Edit team</button>` : ""}</div></div>
+      <div class="stats"><div class="stat"><b>${t.members.length}</b><span class="m">Members</span></div>
+        <div class="stat"><b>${t.data.filter(d => d.type === "Process").length}</b><span class="m">Processes</span></div>
+        <div class="stat"><b>${t.data.filter(d => d.type === "Flow").length}</b><span class="m">Flows</span></div>
+        <div class="stat"><b>${t.pending.length}</b><span class="m">Pending invites</span></div></div>
+      <div class="row" style="margin-top:16px"><button class="btn" onclick="go('members')">Members</button><button class="btn" onclick="go('teamdata')">Team Data</button><button class="btn" onclick="go('activity')">Activity</button></div></div>
+      <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Recent activity</h3><ul class="feed">${t.activity.slice(0, 4).map(feedItem).join("")}</ul></div>`;
+  },
+  members() {
+    const t = team(), r = myRole();
+    return `<div class="card"><div class="between"><div><h1>Members</h1><p class="sub">${t.name}</p></div>
+      ${can.invite(r) ? `<button class="btn primary" onclick="inviteModal()">+ Invite by email</button>` : lockNote("invite members", "Owners and Admins")}</div>
+      <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead><tbody>
+      ${t.members.map((m, i) => `<tr><td>${people[m.id].name}${m.id === S.me ? " <span class='m'>(you)</span>" : ""}</td><td class="m">${people[m.id].email}</td>
+        <td>${can.roles(r) && m.role !== "Owner" ? `<select class="f" style="padding:3px 6px" onchange="changeRole(${i},this.value)">${["Admin", "Member"].map(x => `<option ${x === m.role ? "selected" : ""}>${x}</option>`).join("")}</select>` : `<span class="role ${m.role}">${m.role}</span>`}</td>
+        <td class="m">${m.joined}</td>
+        <td>${can.remove(r) && m.role !== "Owner" && m.id !== S.me && !(r === "Admin" && m.role === "Admin") ? `<button class="btn sm danger" onclick="removeMember(${i})">Remove</button>` : ""}</td></tr>`).join("")}
+      ${t.pending.map((p, i) => `<tr><td class="m">—</td><td class="m">${p.email}</td><td><span class="role pending">Invited</span></td><td class="m">Sent ${p.sent}</td>
+        <td>${can.invite(r) ? `<div class="row"><button class="btn sm" onclick="toast('Invitation resent to ${p.email}')">Resend</button><button class="btn sm danger" onclick="cancelInvite(${i})">Cancel</button></div>` : ""}</td></tr>`).join("")}
+      </tbody></table>
+      ${!can.roles(r) ? `<p style="margin:12px 0 0">${lockNote("change roles", "the Owner")}</p>` : ""}</div>
+      <div class="card"><h3 style="margin:0 0 8px;font-size:15px">Who can do what</h3>
+      <table><thead><tr><th>Action</th><th>Owner</th><th>Admin</th><th>Member</th></tr></thead><tbody>
+      ${[["Edit team profile",1,0,0],["Invite / resend invites",1,1,0],["Change roles",1,0,0],["Remove members",1,1,0],["View team data",1,1,1],["Contribute data to team",1,1,1],["Copy team data to My Data",1,1,1]]
+        .map(([a, ...v]) => `<tr><td>${a}</td>${v.map(x => `<td>${x ? "✅" : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  },
+  teamdata() {
+    const t = team();
+    return `<div class="card"><div class="between"><div><h1>Team Data</h1><p class="sub">${t.name}: processes and flows shared by members. Read-only.</p></div>
+      <select class="f" onchange="S.team=this.value;render()">${Object.entries(S.teams).filter(([, x]) => myRole(x)).map(([k, x]) => `<option value="${k}" ${k === S.team ? "selected" : ""}>${x.name}</option>`).join("")}</select></div>
+      <table><thead><tr><th>Name</th><th>Type</th><th>Contributed by</th><th>Date</th><th></th></tr></thead><tbody>
+      ${t.data.map((d, i) => `<tr><td><a class="link">${d.name}</a></td><td class="m">${d.type}</td><td class="m">${nm(d.by)}</td><td class="m">${d.when}</td>
+        <td><button class="btn sm" onclick="copyToMine(${i})">Copy to My Data</button></td></tr>`).join("")}</tbody></table>
+      <div class="note">To change a record, <b>copy it to My Data</b>, edit it there, then contribute it back. This stops two people overwriting each other's work.</div></div>`;
+  },
+  mydata() {
+    return `<div class="card"><h1>My Data</h1><p class="sub">Your private records. Only you can see and edit them.</p>
+      <table><thead><tr><th>Name</th><th>Type</th><th></th></tr></thead><tbody>
+      ${S.mydata.map((d, i) => `<tr><td><a class="link">${d.name}</a></td><td class="m">${d.type}</td><td><button class="btn sm primary" onclick="contributeModal(${i})">Contribute to team</button></td></tr>`).join("")}</tbody></table></div>`;
+  },
+  activity() {
+    const t = team();
+    return `<div class="card"><h1>Activity</h1><p class="sub">${t.name}: who added, changed or removed what, and when.</p><ul class="feed">${t.activity.map(feedItem).join("")}</ul></div>`;
+  },
+  open() {
+    return `<div class="card"><h1>Open Data</h1><p class="sub">Public records everyone can read. Unchanged by this proposal.</p>
+      <p class="m">See the <a class="link" href="used-in-processes.html">Part 1 mock</a> for the Open Data lists with search and filters.</p></div>`;
+  },
+};
+function feedItem(a) { return `<li><b>${nm(a.who)}</b> ${a.text}<span class="t">${a.t}</span></li>`; }
+
+// ---- actions ----
+function acceptInv(i) { const v = S.invites[S.me].splice(i, 1)[0]; const t = S.teams[v.tid];
+  t.members.push({ id:S.me, role:"Member", joined:"Today" }); S.team = v.tid; log("joined the team"); toast(`You joined <b>${v.team}</b>`); render(); }
+function declineInv(i) { const v = S.invites[S.me].splice(i, 1)[0]; toast(`Declined invitation to ${v.team}`); render(); }
+function createTeam() { const n = $("tname").value.trim(); if (!n) { toast("Enter a team name"); return; }
+  const k = "t" + Date.now(); S.teams[k] = { name:n, desc:$("tdesc").value.trim() || "No description yet.", members:[{ id:S.me, role:"Owner", joined:"Today" }], pending:[], data:[], activity:[] };
+  S.team = k; log("created the team"); toast(`Team <b>${n}</b> created. You're the Owner.`); go("team"); }
+function editTeam() { const t = team(); modal(`<h1>Edit team</h1><label class="f">Team name</label><input type="text" id="en" style="width:100%" value="${t.name}">
+  <label class="f">Description</label><textarea id="ed" rows="3" style="width:100%">${t.desc}</textarea>
+  <div class="row" style="margin-top:16px"><button class="btn primary" onclick="saveTeam()">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>`); }
+function saveTeam() { const t = team(); t.name = $("en").value.trim() || t.name; t.desc = $("ed").value.trim(); log("edited the team profile"); closeModal(); toast("Team updated"); render(); }
+function inviteModal() { modal(`<h1>Invite by email</h1><p class="sub">They'll get a notification and an invite on their My Teams page.</p>
+  <label class="f">Email</label><input type="email" id="ie" style="width:100%" placeholder="name@fitnyc.edu">
+  <label class="f">Role</label><select class="f" id="ir"><option>Member</option>${myRole() === "Owner" ? "<option>Admin</option>" : ""}</select>
+  <div class="row" style="margin-top:16px"><button class="btn primary" onclick="sendInvite()">Send invite</button><button class="btn" onclick="closeModal()">Cancel</button></div>`); }
+function sendInvite() { const e = $("ie").value.trim(); if (!/^\S+@\S+\.\S+$/.test(e)) { toast("Enter a valid email"); return; }
+  if (team().pending.some(p => p.email === e)) { toast("That person already has an invite"); return; }
+  team().pending.push({ email:e, sent:"Today", by:S.me }); log(`invited ${e}`); closeModal(); toast(`Invitation sent to ${e}`); render(); }
+function cancelInvite(i) { const p = team().pending.splice(i, 1)[0]; log(`cancelled the invite for ${p.email}`); toast("Invite cancelled"); render(); }
+function changeRole(i, role) { const m = team().members[i]; m.role = role; log(`changed ${nm(m.id)}'s role to ${role}`); toast(`${people[m.id].name} is now ${role}`); render(); }
+function removeMember(i) { const m = team().members[i];
+  modal(`<h1>Remove ${people[m.id].name}?</h1><p class="sub">They'll lose access to this team's data. Data they contributed stays in the team.</p>
+  <div class="row"><button class="btn primary" style="background:#dc2626;border-color:#dc2626" onclick="doRemove(${i})">Remove</button><button class="btn" onclick="closeModal()">Cancel</button></div>`); }
+function doRemove(i) { const m = team().members.splice(i, 1)[0]; log(`removed ${people[m.id].name}`); closeModal(); toast(`${people[m.id].name} removed`); render(); }
+function copyToMine(i) { const d = team().data[i]; if (!S.mydata.some(x => x.name === d.name)) S.mydata.push({ name:d.name, type:d.type, links:[] });
+  toast(`Copied <b>${d.name}</b> to My Data. Edit it there, then contribute it back.`); }
+function contributeModal(i) { const d = S.mydata[i]; const mine = Object.entries(S.teams).filter(([, t]) => myRole(t));
+  modal(`<h1>Contribute to team</h1><p class="sub">Share <b>${d.name}</b> with a team. Teammates can view and copy it, but not edit your version.</p>
+  <label class="f">Team</label><select class="f" id="ct" style="width:100%">${mine.map(([k, t]) => `<option value="${k}" ${k === S.team ? "selected" : ""}>${t.name}</option>`).join("")}</select>
+  ${d.links.length ? `<label class="f">Also included automatically</label>${d.links.map(l => `<div class="chk"><input type="checkbox" checked disabled> ${l} <span class="m">(flow, with its unit)</span></div>`).join("")}
+  <p class="m" style="font-size:12px">Linked flows and units are always included so the process doesn't lose its units in the team.</p>` : ""}
+  <div class="row" style="margin-top:16px"><button class="btn primary" onclick="doContribute(${i})">Contribute</button><button class="btn" onclick="closeModal()">Cancel</button></div>`); }
+function doContribute(i) { const d = S.mydata[i]; const k = $("ct").value; const t = S.teams[k];
+  t.data.unshift({ name:d.name, type:d.type, by:S.me, when:"Today", links:d.links.length });
+  d.links.forEach(l => { if (!t.data.some(x => x.name === l)) t.data.unshift({ name:l, type:"Flow", by:S.me, when:"Today" }); });
+  t.activity.unshift({ who:S.me, text:`contributed ${d.type.toLowerCase()} <b>${d.name}</b>${d.links.length ? ` (+${d.links.length} linked flows)` : ""}`, t:"Just now" });
+  closeModal(); S.team = k; toast(`Contributed <b>${d.name}</b> to ${t.name}`); go("teamdata"); }
+
+function render() {
+  if (!myRole() && S.page !== "myteams" && S.page !== "create" && S.page !== "open" && S.page !== "mydata") S.page = "myteams";
+  $("main").innerHTML = pages[S.page]();
+  document.querySelectorAll(".side a").forEach(a => a.classList.toggle("on", a.dataset.p === S.page || (S.page === "create" && a.dataset.p === "myteams")));
+  const n = (S.invites[S.me] || []).length; $("invcount").innerHTML = n ? `<span class="badge-count">${n}</span>` : "";
+}
+render();
+</script>
+</body>
+</html>
