@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PRISM mock – Used in processes</title>
+<title>PRISM mock – Kezia Assignment 2 features</title>
 <style>
   body { font-family: system-ui, sans-serif; background:#f6f6f7; margin:0; color:#18181b; }
   .banner { background:#fef3c7; padding:8px 16px; font-size:13px; text-align:center; }
@@ -22,10 +22,31 @@
   a.link { color:#2563eb; text-decoration:none; } a.link:hover { text-decoration:underline; }
   .yes { color:#2563eb; } .no { color:#a1a1aa; }
   .label { font-size:14px; font-weight:500; margin:0; } .val { font-size:14px; color:#71717a; margin:2px 0 16px; }
-  .help { position:relative; cursor:help; }
-  .help .i { display:inline-block; width:13px; height:13px; border:1.5px solid currentColor; border-radius:50%; font-size:9px; text-align:center; line-height:13px; margin-left:4px; font-style:normal; }
-  .help .tip { display:none; position:absolute; top:24px; left:0; z-index:10; width:250px; background:#18181b; color:#fff; font-weight:400; font-size:12px; line-height:1.4; padding:8px 10px; border-radius:6px; }
+  .help { position:relative; cursor:help; text-decoration:underline dotted #a1a1aa; text-underline-offset:4px; }
+  .help .i { display:none; width:13px; height:13px; border:1.5px solid currentColor; border-radius:50%; font-size:9px; text-align:center; line-height:13px; margin-left:4px; font-style:normal; }
+  .help .tip { display:none; position:fixed; z-index:50; width:250px; max-width:calc(100vw - 24px); white-space:normal; text-align:left; overflow-wrap:break-word; box-sizing:border-box; box-shadow:0 4px 12px rgba(0,0,0,.2); background:#18181b; color:#fff; font-weight:400; font-size:12px; line-height:1.4; padding:8px 10px; border-radius:6px; }
   .help:hover .tip { display:block; }
+  .page { border:0; background:none; padding:6px 12px; border-radius:6px; font-size:14px; cursor:pointer; color:#52525b; }
+  .page.active { background:#fff; color:#18181b; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .m { color:#71717a; } .nb { white-space:nowrap; } .note { font-size:13px; color:#71717a; margin:12px 0 0; }
+  .search { display:flex; gap:8px; margin-bottom:10px; }
+  .search input { flex:1; padding:8px 10px; border:1px solid #e4e4e7; border-radius:6px; font-size:14px; }
+  .btn { border:1px solid #e4e4e7; background:#fff; border-radius:6px; padding:6px 12px; font-size:14px; cursor:pointer; }
+  .btn.primary { background:#18181b; color:#fff; border-color:#18181b; } .btn.ghost { border-color:transparent; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  .filters select { padding:6px 8px; border:1px solid #e4e4e7; border-radius:6px; font-size:14px; background:#fff; min-width:160px; }
+  .sort { border:0; background:none; cursor:pointer; color:#a1a1aa; font-size:13px; padding:0 2px; margin-left:2px; border-radius:4px; }
+  .sort.on { color:#18181b; } .sort:hover { background:#f4f4f5; }
+  .ms { position:relative; width:190px; }
+  .ms > button { width:100%; display:flex; justify-content:space-between; align-items:center; gap:6px; padding:7px 10px; border:1px solid #e4e4e7; border-radius:6px; background:#fff; font-size:14px; cursor:pointer; }
+  .ms.active > button { border-color:#18181b; }
+  .ms > button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ms .panel2 { display:none; position:absolute; z-index:40; top:calc(100% + 4px); left:0; min-width:220px; max-height:280px; overflow:auto; background:#fff; border:1px solid #e4e4e7; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.12); padding:4px; }
+  .ms.open .panel2 { display:block; }
+  .ms label { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:4px; font-size:14px; cursor:pointer; }
+  .ms label:hover { background:#f4f4f5; } .ms label.all { font-weight:600; } .ms hr { border:0; border-top:1px solid #e4e4e7; margin:4px 0; }
+  .ms input { accent-color:#18181b; width:16px; height:16px; }
+  .updated { margin-left:auto; font-size:12px; color:#71717a; }
   .switch { margin-top:12px; font-size:14px; }
 </style>
 </head>
@@ -33,7 +54,38 @@
 <div class="banner">MOCK with sample data. Not connected to the database.
   <span class="switch"><label><input type="checkbox" id="before"> Show "before" (without the new tab)</label></span>
 </div>
-<div class="wrap">
+<div class="wrap" style="margin-bottom:0">
+  <div class="tabs" style="background:#e4e4e7">
+    <button class="page active" data-v="flowpage">Feature 1: Flow page – Used in processes</button>
+    <button class="page" data-v="proclist">Feature 2: Processes list + search</button>
+    <button class="page" data-v="flowlist">Feature 2: Flows list + search</button>
+  </div>
+</div>
+<div class="wrap view" id="proclist" style="display:none">
+  <div class="card"><h1>Processes</h1>
+    <form class="search" data-kind="process">
+      <input type="search" placeholder="Enter one or more keywords to search processes" aria-label="Search keywords">
+      <button type="submit" class="btn primary">Search</button>
+      <button type="button" class="btn refresh" aria-label="Refresh" title="Refresh: reload the list to see records others just added or changed" style="font-size:22px;line-height:1;width:40px;height:38px;padding:0">⟳</button>
+    </form>
+    <div class="filters"><div class="ms" data-f="year" data-label="Year" data-plural="years"></div><div class="ms" data-f="cls" data-label="Classification" data-plural="classifications"></div><div class="ms" data-f="loc" data-label="Location" data-plural="locations"></div><div class="ms" data-f="type" data-label="Type" data-plural="types"></div>
+      <button type="button" class="btn ghost clear" style="display:none">✕ Clear all</button><span class="updated"></span></div>
+    <table><thead></thead><tbody></tbody></table>
+    <p class="note"></p></div>
+</div>
+<div class="wrap view" id="flowlist" style="display:none">
+  <div class="card"><h1>Flows</h1>
+    <form class="search" data-kind="flow">
+      <input type="search" placeholder="Enter one or more keywords to search flows" aria-label="Search keywords">
+      <button type="submit" class="btn primary">Search</button>
+      <button type="button" class="btn refresh" aria-label="Refresh" title="Refresh: reload the list to see records others just added or changed" style="font-size:22px;line-height:1;width:40px;height:38px;padding:0">⟳</button>
+    </form>
+    <div class="filters"><div class="ms" data-f="cls" data-label="Classification" data-plural="classifications"></div><div class="ms" data-f="loc" data-label="Location" data-plural="locations"></div><div class="ms" data-f="type" data-label="Type" data-plural="types"></div>
+      <button type="button" class="btn ghost clear" style="display:none">✕ Clear all</button><span class="updated"></span></div>
+    <table><thead></thead><tbody></tbody></table>
+    <p class="note"></p></div>
+</div>
+<div class="wrap view" id="flowpage">
   <a class="back" href="#">← Back to Flows</a>
   <div class="card">
     <h1 id="title">Carbon dioxide (CO₂)</h1>
@@ -61,7 +113,7 @@
           <th><span class="help">Role<i class="i">i</i><span class="tip">How this step involves this flow. Output (made by): it comes out of the step, so this is where it comes from. Input (used by): it goes into the step, so this is where it goes next.</span></span></th>
           <th><span class="help">Amount<i class="i">i</i><span class="tip">How much of this flow the step makes or uses, for one batch of the step's main product.</span></span></th>
           <th><span class="help">Unit<i class="i">i</i><span class="tip">What the amount is measured in, such as kg for mass.</span></span></th>
-          <th><span class="help">Reference product<i class="i">i</i><span class="tip" style="left:auto;right:0">✓ means this step exists to make this flow (its main product). ✗ means the flow is just an ingredient or a side effect, like pollution.</span></span></th></tr></thead>
+          <th><span class="help">Reference product<i class="i">i</i><span class="tip">✓ means this step exists to make this flow (its main product). ✗ means the flow is just an ingredient or a side effect, like pollution.</span></span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -109,6 +161,131 @@ document.getElementById("before").onchange = e => {
   if (e.target.checked) document.querySelector('[data-p="info"]').click();
 };
 show("co2");
+// Position each hover box under its header and keep it fully on screen.
+document.querySelectorAll("#flowpage .help").forEach(h => h.addEventListener("mouseenter", () => {
+  const tip = h.querySelector(".tip"), r = h.getBoundingClientRect();
+  tip.style.display = "block";
+  const w = tip.offsetWidth, ht = tip.offsetHeight;
+  const left = Math.min(Math.max(12, r.left), window.innerWidth - w - 12);
+  const top = r.bottom + 6 + ht > window.innerHeight ? r.top - ht - 6 : r.bottom + 6;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}));
+document.querySelectorAll("#flowpage .help").forEach(h => h.addEventListener("mouseleave", () => {
+  h.querySelector(".tip").style.display = "";
+}));
+document.querySelectorAll(".page").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".page").forEach(x => x.classList.remove("active")); b.classList.add("active");
+  document.querySelectorAll(".view").forEach(v => v.style.display = v.id === b.dataset.v ? "" : "none");
+});
+
+// ---- Feature 2 + search: list pages with sample data ----
+const H = (label, tip) => `<span class="help">${label}<i class="i">i</i><span class="tip">${tip}</span></span>`;
+const lists = {
+  process: { cols: ["Index","Name","Description",
+      H("Type","What kind of record this is, e.g. a single step (unit process) or combined results."),
+      H("Location","Where this step happens, e.g. US, RER (Europe), GLO (global). Shows - if not filled in yet."),
+      H("Year","The year the data represents. Older data may no longer match today. Shows - if not filled in yet. Use the arrow to sort by year; records without a year go last."),"Scope"],
+    rows: [ // oldest first; index = position
+      {name:"Oil extraction", desc:"Pumping crude oil from the ground", type:"Unit process", loc:"GLO", year:"2022", cls:["Energy","Fossil fuels"]},
+      {name:"Polyester fiber production", desc:"Turning crude oil into polyester fiber", type:"Unit process", loc:"RER", year:"", cls:["Textiles","Fibers"]},
+      {name:"Fabric weaving", desc:"Weaving fiber into fabric", type:"Unit process", loc:"US", year:"2023", cls:["Textiles","Fabrics"]},
+      {name:"T-shirt assembly", desc:"Sewing fabric into a T-shirt", type:"Unit process", loc:"", year:"2023", cls:["Textiles","Apparel"]},
+    ]},
+  flow: { cols: ["Index","Name","Description",
+      H("Type","Product: something made or used, like fiber. Elementary: taken from or released to nature, like CO₂. Waste: something thrown away."),
+      H("Location","Where this flow is supplied from, e.g. US, RER (Europe), GLO (global). Shows - if not filled in yet."),"Scope"],
+    rows: [
+      {name:"Crude oil", desc:"Raw oil from extraction", type:"Product flow", loc:"GLO", cls:["Energy","Fossil fuels"]},
+      {name:"Polyester fiber", desc:"Synthetic fiber for textiles", type:"Product flow", loc:"RER", cls:["Textiles","Fibers"]},
+      {name:"Carbon dioxide (CO₂)", desc:"Greenhouse gas emission", type:"Elementary flow", loc:"", cls:["Emissions","Emissions to air"]},
+      {name:"Wool, sheep, at farm", desc:"Raw wool fiber", type:"Product flow", loc:"", cls:["Textiles","Fibers"]},
+    ]},
+};
+lists.process.cols[0] = H("Index","Order the record was added: 1 is the first one added. Use the arrow to show oldest or newest first.");
+lists.flow.cols[0] = lists.process.cols[0];
+const state = { process:{}, flow:{} };
+const sorts = { process:{key:"index",asc:false}, flow:{key:"index",asc:false} };
+// Checkbox dropdown. state value: undefined = Select all; array = chosen values.
+function buildMs(el, kind, options) {
+  const key = el.dataset.f, label = el.dataset.label, plural = el.dataset.plural;
+  const sel = state[kind][key], all = options.map(o => o.value);
+  const allOn = sel === undefined, none = sel && sel.length === 0;
+  const summary = !all.length ? `${label}: none yet` : allOn ? `All ${plural}` : none ? `No ${plural}`
+    : sel.length === 1 ? options.find(o => o.value === sel[0]).label : `${label}: ${sel.length} selected`;
+  const wasOpen = el.classList.contains("open");
+  el.className = "ms" + (allOn ? "" : " active") + (wasOpen ? " open" : "");
+  el.innerHTML = `<button type="button"${all.length ? "" : " disabled"}><span>${summary}</span>▾</button>
+    <div class="panel2"><label class="all"><input type="checkbox" data-all ${allOn ? "checked" : ""}> Select all</label><hr>
+    ${options.map(o => `<label style="padding-left:${8 + (o.depth || 0) * 16}px"><input type="checkbox" value="${o.value}" ${allOn || sel.includes(o.value) ? "checked" : ""}> ${o.label}</label>`).join("")}</div>`;
+  const allBox = el.querySelector("[data-all]"); allBox.indeterminate = !allOn && !none;
+  el.querySelector("button").onclick = () => { document.querySelectorAll(".ms.open").forEach(x => x !== el && x.classList.remove("open")); el.classList.toggle("open"); };
+  allBox.onchange = () => { state[kind][key] = allOn ? [] : undefined; renderList(kind); };
+  el.querySelectorAll("input[value]").forEach(box => box.onchange = () => {
+    const cur = state[kind][key] ?? all.slice();
+    let next = cur.includes(box.value) ? cur.filter(v => v !== box.value) : [...cur, box.value];
+    state[kind][key] = next.length === all.length ? undefined : next; renderList(kind);
+  });
+}
+document.addEventListener("mousedown", e => { if (!e.target.closest(".ms")) document.querySelectorAll(".ms.open").forEach(x => x.classList.remove("open")); });
+function renderList(kind) {
+  const view = document.getElementById(kind === "process" ? "proclist" : "flowlist");
+  const L = lists[kind], f = state[kind];
+  const msEls = Object.fromEntries([...view.querySelectorAll(".ms")].map(x => [x.dataset.f, x]));
+  const clsPaths = [...new Set(L.rows.flatMap(r => r.cls.map((_, i) => r.cls.slice(0, i + 1).join(" / "))))].sort();
+  const plainOpts = vals => vals.map(v => ({ value: v, label: v }));
+  buildMs(msEls.cls, kind, clsPaths.map(v => ({ value: v, label: v.split(" / ").pop(), depth: v.split(" / ").length - 1 })));
+  buildMs(msEls.loc, kind, plainOpts([...new Set(L.rows.map(r => r.loc).filter(Boolean))].sort()));
+  buildMs(msEls.type, kind, plainOpts([...new Set(L.rows.map(r => r.type))].sort()));
+  if (msEls.year) buildMs(msEls.year, kind, plainOpts([...new Set(L.rows.map(r => r.year).filter(Boolean))].sort().reverse()));
+  const words = (f.q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  const so = sorts[kind];
+  const rows = L.rows.map((r, i) => ({ ...r, idx: i + 1 })).sort((a, b) => {
+    if (so.key === "year") {
+      if (!a.year !== !b.year) return a.year ? -1 : 1; // blank years last
+      if (a.year !== b.year) return so.asc ? a.year.localeCompare(b.year) : b.year.localeCompare(a.year);
+      return b.idx - a.idx;
+    }
+    return so.asc ? a.idx - b.idx : b.idx - a.idx;
+  }).filter(r =>
+    words.every(w => (r.name + " " + r.desc).toLowerCase().includes(w)) &&
+    (!f.year || f.year.includes(r.year)) && (!f.type || f.type.includes(r.type)) && (!f.loc || f.loc.includes(r.loc)) &&
+    (!f.cls || f.cls.some(c => (r.cls.join(" / ") + " /").startsWith(c + " /"))));
+  const sortBtn = key => { const on = so.key === key; const icon = on ? (so.asc ? "↑" : "↓") : "↕";
+    return `<button type="button" class="sort${on ? " on" : ""}" data-sort="${key}" title="Sort ${on && so.asc ? "descending" : "ascending"}" aria-label="Sort by ${key}">${icon}</button>`; };
+  view.querySelector("thead").innerHTML = "<tr>" + L.cols.map((c, i) => {
+    const key = i === 0 ? "index" : (kind === "process" && i === 5 ? "year" : null);
+    return `<th class="nb"${i === 0 ? ' style="width:64px"' : ""}>${c}${key ? sortBtn(key) : ""}</th>`; }).join("") + "</tr>";
+  view.querySelectorAll(".sort").forEach(b => b.onclick = () => {
+    const k = b.dataset.sort; sorts[kind] = { key: k, asc: so.key === k ? !so.asc : false }; renderList(kind); });
+  view.querySelector("tbody").innerHTML = rows.length ? rows.map(r => `<tr><td class="m">${r.idx}</td><td><a class="link" href="#">${r.name}</a></td>
+    <td class="m">${r.desc}</td><td class="m nb">${r.type}</td><td class="m">${r.loc || "-"}</td>${kind === "process" ? `<td class="m">${r.year || "-"}</td>` : ""}<td class="m nb">Open Data</td></tr>`).join("")
+    : `<tr><td colspan="${L.cols.length}" class="m">${Object.values(f).some(v => Array.isArray(v) && !v.length) ? "Nothing selected in a filter. Tick Select all or choose at least one option." : `No ${kind === "process" ? "processes" : "flows"} match your search. Try fewer keywords or clear the filters.`}</td></tr>`;
+  view.querySelector(".clear").style.display = (words.length || f.year || f.type || f.cls || f.loc) ? "" : "none";
+  view.querySelector(".updated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  view.querySelector(".note").textContent = "Sample data. Try: search \"fiber\" or \"textile fiber\", filter Classification \u2192 Textiles, Location, or Year (tick several boxes to combine). Click the arrows next to Index or Year to sort ascending/descending.";
+  attachHelp(view);
+}
+function attachHelp(root) {
+  root.querySelectorAll(".help").forEach(h => {
+    if (h.dataset.bound) return; h.dataset.bound = 1;
+    h.addEventListener("mouseenter", () => {
+      const tip = h.querySelector(".tip"), r = h.getBoundingClientRect();
+      tip.style.display = "block";
+      const w = tip.offsetWidth, ht = tip.offsetHeight;
+      tip.style.left = Math.min(Math.max(12, r.left), window.innerWidth - w - 12) + "px";
+      tip.style.top = (r.bottom + 6 + ht > window.innerHeight ? r.top - ht - 6 : r.bottom + 6) + "px";
+    });
+    h.addEventListener("mouseleave", () => { h.querySelector(".tip").style.display = ""; });
+  });
+}
+document.querySelectorAll("form.search").forEach(form => {
+  const kind = form.dataset.kind, view = form.closest(".view");
+  form.onsubmit = e => { e.preventDefault(); state[kind].q = form.querySelector("input").value; renderList(kind); };
+  form.querySelector(".refresh").onclick = () => renderList(kind);
+  view.querySelector(".clear").onclick = () => { state[kind] = {}; form.querySelector("input").value = "";
+    renderList(kind); };
+  renderList(kind);
+});
 </script>
 </body>
 </html>
