@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM mock – Team features (Kezia)</title>
+<style>
+  * { box-sizing:border-box; }
+  body { font-family:system-ui,-apple-system,sans-serif; margin:0; color:#18181b; background:#fff; font-size:14px; }
+  button, input, select, textarea { font:inherit; }
+  .banner { background:#fef3c7; padding:7px 16px; font-size:13px; display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap; }
+  .banner select { padding:3px 6px; border-radius:6px; border:1px solid #d4d4d8; background:#fff; }
+  .app { display:flex; min-height:calc(100vh - 36px); }
+  .side { width:250px; background:#fafafa; border-right:1px solid #e5e5e5; padding:14px 8px; flex-shrink:0; display:flex; flex-direction:column; }
+  .brand { font-weight:600; font-size:16px; padding:4px 8px 12px; display:flex; gap:8px; align-items:center; }
+  .grp { font-size:12px; color:#737373; margin:14px 8px 6px; }
+  .side a { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; color:#262626; text-decoration:none; cursor:pointer; }
+  .side a:hover { background:#f0f0f0; } .side a.on { background:#e5e5e5; font-weight:500; }
+  .side a.sub { padding-left:32px; }
+  .side .foot { margin-top:auto; padding:8px; font-size:13px; color:#404040; }
+  .count { margin-left:auto; background:#f59e0b; color:#fff; border-radius:999px; font-size:10px; font-weight:600; padding:0 6px; }
+  .content { flex:1; display:flex; flex-direction:column; min-width:0; }
+  header { height:56px; border-bottom:1px solid #e5e5e5; display:flex; align-items:center; padding:0 16px; font-weight:500; }
+  main { padding:16px; }
+  .wrap { max-width:980px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  .card { border:1px solid #e5e5e5; border-radius:14px; padding:20px 24px; }
+  .card h2 { font-size:17px; margin:0; } .card h3 { font-size:15px; margin:0; }
+  .muted { color:#737373; } .xs { font-size:12px; } .sm { font-size:13px; }
+  .between { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .btn { border:1px solid #e5e5e5; background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; font-weight:500; display:inline-flex; gap:6px; align-items:center; }
+  .btn:hover { background:#f5f5f5; } .btn.primary { background:#171717; color:#fff; border-color:#171717; } .btn.primary:hover { background:#333; }
+  .btn.ghost { border-color:transparent; background:none; } .btn.ghost:hover { background:#f5f5f5; }
+  .btn.red { color:#dc2626; } .btn.redfill { background:#fee2e2; color:#dc2626; border-color:#fee2e2; }
+  .btn.xs { padding:2px 8px; font-size:12px; } .btn:disabled { opacity:.45; cursor:not-allowed; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-weight:500; padding:9px 8px; border-bottom:1px solid #e5e5e5; white-space:nowrap; }
+  td { padding:9px 8px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+  .right { text-align:right; } .center { text-align:center; }
+  .badge { display:inline-flex; border-radius:999px; padding:1px 8px; font-size:12px; font-weight:500; }
+  .owner { background:#ede9fe; color:#5b21b6; } .admin { background:#e0f2fe; color:#075985; } .member { background:#f5f5f5; color:#404040; }
+  .invited, .pending { background:#fef3c7; color:#92400e; } .approved { background:#d1fae5; color:#065f46; }
+  .rejected { background:#fee2e2; color:#991b1b; } .withdrawn { background:#f5f5f5; color:#525252; }
+  .tabs { display:flex; gap:4px; background:#f5f5f5; padding:4px; border-radius:10px; flex-wrap:wrap; }
+  .tabs button { border:0; background:none; padding:6px 12px; border-radius:7px; cursor:pointer; color:#737373; }
+  .tabs button.on { background:#fff; color:#171717; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .tabs.small button { padding:4px 10px; font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .teamcard { border:1px solid #e5e5e5; border-radius:10px; padding:14px 16px; cursor:pointer; }
+  .teamcard:hover { border-color:#a3a3a3; background:#fafafa; }
+  .invite { border:1px solid #fcd34d; background:#fffbeb; border-radius:10px; padding:12px 14px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .stat { border:1px solid #e5e5e5; border-radius:10px; padding:12px; cursor:pointer; } .stat:hover { background:#fafafa; }
+  .stat b { font-size:24px; display:block; font-weight:600; }
+  .feed { list-style:none; margin:0; padding:0; }
+  .feed li { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #f0f0f0; }
+  .feed li:last-child { border-bottom:0; }
+  .dot { width:8px; height:8px; border-radius:50%; margin-top:6px; flex-shrink:0; }
+  .feed .when { margin-left:auto; color:#737373; font-size:12px; white-space:nowrap; }
+  .note { background:#f5f5f5; border-radius:8px; padding:8px 12px; font-size:12px; color:#737373; }
+  .sub-item { border:1px solid #e5e5e5; border-radius:10px; padding:12px; }
+  .ok { color:#047857; } .err { color:#dc2626; }
+  .link { color:#1d4ed8; cursor:pointer; background:none; border:0; padding:0; font-weight:500; text-align:left; } .link:hover { text-decoration:underline; }
+  .empty { border:1px dashed #d4d4d4; border-radius:10px; padding:28px; text-align:center; color:#737373; }
+  input[type=text], input[type=email], textarea, select.f { width:100%; padding:8px 10px; border:1px solid #e5e5e5; border-radius:8px; }
+  select.s { padding:4px 6px; border:1px solid #e5e5e5; border-radius:6px; background:#fff; }
+  label.f { display:block; font-weight:500; margin:14px 0 6px; }
+  .back { font-size:12px; color:#737373; cursor:pointer; } .back:hover { color:#171717; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.18); backdrop-filter:blur(2px); display:none; align-items:center; justify-content:center; z-index:90; }
+  .modal { background:#fff; border-radius:14px; padding:20px 22px; width:min(480px,94vw); max-height:88vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.15); }
+  .modal.wide { width:min(760px,94vw); }
+  .modal h2 { font-size:17px; margin:0 0 4px; }
+  .modal .foot { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#171717; color:#fff; padding:10px 16px; border-radius:8px; display:none; z-index:99; }
+  .search { width:240px !important; margin-left:auto; }
+  pre { background:#fafafa; border:1px solid #eee; border-radius:8px; padding:10px; font-size:12px; overflow:auto; }
+  details summary { cursor:pointer; }
+  .dsbar { border:1px solid #e5e5e5; background:#fafafa; border-radius:10px; padding:10px 14px; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <b>MOCK</b> of the PRISM team features (Kezia's part) built on branch <code>kezia-team-features</code>. Sample data, nothing is saved.
+  <label>View as: <select id="who">
+    <option value="kezia">Kezia (Owner)</option>
+    <option value="maya">Maya (Admin)</option>
+    <option value="liam">Liam (Member)</option>
+    <option value="chau">Chau (invited)</option>
+  </select></label>
+  <button class="btn xs" onclick="resetDemo()">Reset demo</button>
+  <a href="teams.html" style="color:#2563eb;text-decoration:none">← earlier proposal mock</a>
+</div>
+<div class="app">
+  <nav class="side" id="side"></nav>
+  <div class="content"><header>☰ &nbsp;|&nbsp; PRISM LCA</header><main><div class="wrap" id="main"></div></main></div>
+</div>
+<div class="modal-bg" id="modalbg"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------- sample data ----------------
+const USERS = {
+  kezia: "kezia@fitnyc.edu", maya: "maya@fitnyc.edu", liam: "liam@fitnyc.edu", chau: "chau@fitnyc.edu",
+};
+const H = 3600e3, now = () => Date.now();
+function seed() {
+  const t0 = now();
+  return {
+    me: "kezia", page: "myteams", team: "t1", tab: "overview", dataType: "process", q: "", actFilter: "all",
+    teams: {
+      t1: { name: "Sustainable Apparel Lab", description: "Class team modeling the life cycle of a T-shirt and a jacket.", created: t0 - 11*H,
+        members: [ { id:"kezia", role:"owner", joined:t0-11*H }, { id:"maya", role:"admin", joined:t0-8*H }, { id:"liam", role:"member", joined:t0-7*H } ],
+        invites: [ { id:"i1", email:"chau@fitnyc.edu", role:"member", sent:t0-1.1*H } ],
+        data: [
+          { id:"d1", type:"process", name:"T-shirt assembly", by:"kezia", approvedBy:"maya", version:1, updated:t0-4*H, src:"p1", payload:{ exchanges:["Polyester fiber (input)", "Carbon dioxide (CO₂) (output)"], location:"BD" } },
+          { id:"d2", type:"flow", name:"Polyester fiber", by:"kezia", approvedBy:"maya", version:1, updated:t0-5*H, src:"f1", payload:{ unit:"kg", flowProperty:"Mass" } },
+          { id:"d3", type:"process", name:"Polyester fiber production", by:"maya", approvedBy:"kezia", version:1, updated:t0-2*H, src:"p2", payload:{ exchanges:["Polyester fabric (output)"], location:"CN" } },
+          { id:"d4", type:"flow", name:"Polyester fabric", by:"maya", approvedBy:"kezia", version:1, updated:t0-3*H, src:"f2", payload:{ unit:"kg", flowProperty:"Mass" } },
+        ],
+        subs: [
+          { id:"s3", type:"process", name:"Cotton yarn spinning", by:"liam", status:"pending", note:"Spinning data from 2023 mill report", created:t0-1*H, src:"p3", items:[ ["Cotton yarn spinning","process",true], ["Cotton yarn","flow",false] ] },
+          { id:"s2", type:"process", name:"Polyester fiber production", by:"maya", status:"approved", reviewer:"kezia", note:"", created:t0-4*H, reviewed:t0-3*H, src:"p2", items:[ ["Polyester fiber production","process",true], ["Polyester fabric","flow",false] ] },
+          { id:"s1", type:"process", name:"T-shirt assembly", by:"kezia", status:"approved", reviewer:"maya", note:"First version of the T-shirt process", created:t0-6*H, reviewed:t0-6*H+600e3, src:"p1", items:[ ["T-shirt assembly","process",true], ["Polyester fiber","flow",false] ] },
+        ],
+        activity: [
+          ["liam","submission","submitted process \"Cotton yarn spinning\" for review",t0-1*H],
+          ["kezia","invitation","invited chau@fitnyc.edu as member",t0-1.1*H],
+          ["kezia","data","added process \"Polyester fiber production\" to team data",t0-2*H],
+          ["kezia","data","added flow \"Polyester fabric\" to team data",t0-3*H],
+          ["kezia","submission","approved maya@fitnyc.edu's process \"Polyester fiber production\" (+1 linked datasets)",t0-3*H],
+          ["maya","submission","submitted process \"Polyester fiber production\" for review",t0-4*H],
+          ["maya","data","added process \"T-shirt assembly\" to team data",t0-4*H],
+          ["maya","data","added flow \"Polyester fiber\" to team data",t0-5*H],
+          ["maya","submission","approved kezia@fitnyc.edu's process \"T-shirt assembly\" (+1 linked datasets)",t0-6*H],
+          ["kezia","submission","submitted process \"T-shirt assembly\" for review",t0-6*H],
+          ["liam","member","joined the team as member",t0-7*H],
+          ["liam","invitation","accepted the invitation (as member)",t0-7.5*H],
+          ["maya","member","joined the team as admin",t0-8*H],
+          ["maya","invitation","accepted the invitation (as admin)",t0-8.5*H],
+          ["kezia","invitation","invited liam@fitnyc.edu as member",t0-9*H],
+          ["kezia","invitation","invited maya@fitnyc.edu as admin",t0-10*H],
+          ["kezia","team","created the team \"Sustainable Apparel Lab\"",t0-11*H],
+        ].map(([who,cat,text,t],i)=>({id:100-i,who,cat,text,t})) },
+      t2: { name: "Denim Study Group", description: "Comparing denim production routes.", created: t0-30*H,
+        members: [ { id:"maya", role:"owner", joined:t0-30*H } ],
+        invites: [ { id:"i2", email:"kezia@fitnyc.edu", role:"member", sent:t0-20*60e3 } ],
+        data: [ { id:"d9", type:"process", name:"Cotton cultivation", by:"maya", approvedBy:"maya", version:2, updated:t0-26*H, src:"p9", payload:{ location:"US-TX" } } ],
+        subs: [],
+        activity: [ {id:3,who:"maya",cat:"invitation",text:"invited kezia@fitnyc.edu as member",t:t0-20*60e3}, {id:2,who:"maya",cat:"data",text:"updated process \"Cotton cultivation\" to version 2",t:t0-26*H}, {id:1,who:"maya",cat:"team",text:"created the team \"Denim Study Group\"",t:t0-30*H} ] },
+    },
+    // each person's own datasets ("My Data") with private linked records
+    mine: {
+      kezia: [ { id:"p1", type:"process", name:"T-shirt assembly", links:["Polyester fiber (flow)"] }, { id:"p4", type:"process", name:"Dyeing and finishing", links:["Dye mix (flow)", "Process water (flow)"] } ],
+      maya:  [ { id:"p2", type:"process", name:"Polyester fiber production", links:["Polyester fabric (flow)"] } ],
+      liam:  [ { id:"p3", type:"process", name:"Cotton yarn spinning", links:["Cotton yarn (flow)"] }, { id:"p5", type:"process", name:"Knitting", links:[] } ],
+      chau:  [ { id:"p6", type:"process", name:"Jacket assembly", links:["Nylon shell (flow)"] } ],
+    },
+    seq: 1000,
+  };
+}
+let S = seed();
+
+// ---------------- helpers ----------------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const short = id => USERS[id] ? USERS[id].split("@")[0] : "Someone";
+const LABEL = { owner:"Owner", admin:"Admin", member:"Member" };
+const TYPE = { process:"Process", flow:"Flow", flow_property:"Flow Property", unit_group:"Unit Group", source:"Source", contact:"Contact", model:"Model" };
+const team = (id = S.team) => S.teams[id];
+const roleIn = (t, who = S.me) => t.members.find(m => m.id === who)?.role;
+const myTeams = () => Object.entries(S.teams).filter(([, t]) => roleIn(t));
+const myInvites = () => Object.entries(S.teams).flatMap(([k, t]) => t.invites.filter(i => i.email === USERS[S.me]).map(i => ({ ...i, tid:k, t })));
+const can = {
+  editTeam: r => r === "owner", changeRoles: r => r === "owner", invite: r => r === "owner" || r === "admin",
+  inviteAdmins: r => r === "owner", review: r => r === "owner" || r === "admin", removeData: r => r === "owner" || r === "admin",
+  removeMember: (r, target) => target !== "owner" && (r === "owner" || (r === "admin" && target === "member")),
+};
+const PERMS = [
+  ["View team, members, data and activity", ["owner","admin","member"]],
+  ["Submit a dataset for review", ["owner","admin","member"]],
+  ["Leave the team", ["admin","member"]],
+  ["Invite people / cancel invitations", ["owner","admin"]],
+  ["Approve or reject submissions", ["owner","admin"]],
+  ["Remove Members", ["owner","admin"]],
+  ["Remove shared datasets", ["owner","admin"]],
+  ["Invite Admins, change roles, remove Admins", ["owner"]],
+  ["Edit team name and description", ["owner"]],
+  ["Transfer ownership or delete the team", ["owner"]],
+];
+function when(t) {
+  const s = Math.round((now() - t) / 1000);
+  if (s < 60) return "just now"; if (s < 3600) return `${Math.floor(s/60)} min ago`;
+  if (s < 86400) return `${Math.floor(s/3600)} h ago`; return `${Math.floor(s/86400)} d ago`;
+}
+const badge = r => `<span class="badge ${r}">${r === "invited" ? "Invited" : r === "pending" ? "Pending review" : LABEL[r] ?? r[0].toUpperCase() + r.slice(1)}</span>`;
+function log(tid, cat, text) { S.teams[tid].activity.unshift({ id:++S.seq, who:S.me, cat, text, t:now() }); }
+function toast(msg) { const t = $("toast"); t.innerHTML = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2800); }
+function modal(html, wide) { $("modal").className = "modal" + (wide ? " wide" : ""); $("modal").innerHTML = html; $("modalbg").style.display = "flex"; }
+function closeModal() { $("modalbg").style.display = "none"; }
+$("modalbg").onclick = e => { if (e.target.id === "modalbg") closeModal(); };
+function go(page, extra = {}) { Object.assign(S, { page }, extra); render(); window.scrollTo(0, 0); }
+function resetDemo() { const me = S.me; S = seed(); S.me = me; render(); toast("Demo reset"); }
+$("who").onchange = e => { S.me = e.target.value; S.page = "myteams"; render(); };
+
+// ---------------- sidebar ----------------
+function sidebar() {
+  const inv = myInvites().length;
+  const types = ["Models","Processes","Flows","Flow Properties","Unit Groups","Sources","Contacts"];
+  return `<div class="brand">🗄 PRISM LCA</div>
+    <div class="grp">Open Data</div>
+    ${types.map(x => `<a class="${S.page === "mydata" && x === "Processes" ? "on" : ""}" onclick="${x === "Processes" ? "go('mydata')" : `toast('Open Data lists are unchanged in this mock. Try Processes.')`}">${x === "Processes" ? "⚙︎" : "·"} ${x}</a>`).join("")}
+    <div class="grp">Tools</div><a onclick="toast('Unchanged in this mock')">⤒ Import</a><a onclick="toast('Unchanged in this mock')">⤓ Export</a>
+    <div class="grp">Teams</div>
+    <a class="${S.page === "myteams" ? "on" : ""}" onclick="go('myteams')">👥 My Teams ${inv ? `<span class="count">${inv}</span>` : ""}</a>
+    ${myTeams().map(([k, t]) => `<a class="sub ${S.page === "team" && S.team === k ? "on" : ""}" onclick="go('team',{team:'${k}',tab:'overview'})">${esc(t.name)}</a>`).join("")}
+    <div class="foot">↪ ${USERS[S.me]}</div>`;
+}
+
+// ---------------- pages ----------------
+const pages = {};
+pages.myteams = () => {
+  const inv = myInvites(), mine = myTeams();
+  return `<div class="card">
+    <div class="between"><div><h2>My Teams</h2><p class="muted sm" style="margin:4px 0 0">Teams you belong to and your role in each.</p></div>
+      <button class="btn primary" onclick="createTeamModal()">＋ Create team</button></div>
+    ${inv.length ? `<h3 style="margin:18px 0 8px;font-size:14px">Invitations</h3>${inv.map(i => `<div class="invite between" style="margin-bottom:8px;align-items:center">
+      <div><b>${esc(i.t.name)}</b><div class="xs muted">You were invited as ${i.role === "admin" ? "an Admin" : "a Member"} · ${when(i.sent)}</div></div>
+      <div class="row"><button class="btn primary xs" style="padding:4px 10px" onclick="respond('${i.tid}','${i.id}',true)">Accept</button><button class="btn xs" style="padding:4px 10px" onclick="respond('${i.tid}','${i.id}',false)">Decline</button></div></div>`).join("")}` : ""}
+    <div style="margin-top:16px">${mine.length ? `<div class="grid">${mine.map(([k, t]) => `<div class="teamcard" onclick="go('team',{team:'${k}',tab:'overview'})">
+        <div class="between" style="align-items:center"><b>${esc(t.name)}</b>${badge(roleIn(t))}</div>
+        ${t.description ? `<p class="sm muted" style="margin:6px 0">${esc(t.description)}</p>` : ""}
+        <div class="xs muted">${t.members.length} member${t.members.length === 1 ? "" : "s"}</div></div>`).join("")}</div>`
+      : `<div class="empty">👥<br>You're not in a team yet. Create one, or ask a team Owner or Admin to invite you by email.</div>`}</div>
+    <p class="note" style="margin-top:16px">Joining is by invitation: an Owner or Admin invites your email, and the invitation shows up here for you to accept or decline.</p>
+  </div>`;
+};
+
+pages.team = () => {
+  const t = team(), r = roleIn(t);
+  if (!r) { S.page = "myteams"; return pages.myteams(); }
+  const tabs = [["overview","Overview"],["members","Members"],["data","Team Data"],["activity","Activity"]];
+  return `<div><span class="back" onclick="go('myteams')">← My Teams</span>
+      <div class="row" style="margin-top:4px"><h1 style="margin:0;font-size:24px">${esc(t.name)}</h1>${badge(r)}</div></div>
+    <div class="tabs">${tabs.map(([k, l]) => `<button class="${S.tab === k ? "on" : ""}" onclick="S.tab='${k}';render()">${l}</button>`).join("")}</div>
+    ${tabPages[S.tab](t, r)}`;
+};
+
+const tabPages = {};
+tabPages.overview = (t, r) => {
+  const pend = t.subs.filter(s => s.status === "pending").length;
+  const other = t.data.filter(d => d.type !== "process" && d.type !== "flow").length;
+  const tiles = [["Members", t.members.length, "members"], ["Processes", t.data.filter(d => d.type === "process").length, "data:process"],
+    ["Flows", t.data.filter(d => d.type === "flow").length, "data:flow"], ["Pending reviews", pend, "data:pending"]];
+  return `<div class="card">
+      <div class="between"><div><h2>About this team</h2>
+        <p class="sm muted" style="margin:6px 0;white-space:pre-wrap">${esc(t.description) || "No description yet."}</p>
+        <p class="xs muted" style="margin:0">Created ${new Date(t.created).toLocaleDateString()}</p></div>
+        ${can.editTeam(r) ? `<button class="btn xs" style="padding:4px 10px" onclick="editTeamModal()">✎ Edit team</button>` : ""}</div>
+      <div class="stats" style="margin-top:16px">${tiles.map(([l, v, to]) => `<div class="stat" onclick="tile('${to}')"><b>${v}</b><span class="xs muted">${l}</span></div>`).join("")}</div>
+      ${other || t.invites.length ? `<p class="xs muted" style="margin:10px 0 0">${other ? `${other} other shared datasets. ` : ""}${t.invites.length ? `${t.invites.length} pending invitation${t.invites.length === 1 ? "" : "s"}.` : ""}</p>` : ""}
+    </div>
+    <div class="card"><div class="between" style="align-items:center"><h3>Recent activity</h3><button class="btn ghost xs muted" onclick="S.tab='activity';render()">View all</button></div>
+      ${feed(t.activity.slice(0, 6))}</div>
+    ${r === "owner" ? `<div class="card" style="border-color:#fecaca"><h3>Danger zone</h3>
+      <div class="between" style="align-items:center;margin-top:10px"><span class="sm muted">Deleting the team removes its members, shared data and activity log.</span>
+      <button class="btn redfill xs" style="padding:4px 10px" onclick="deleteTeam()">Delete team</button></div></div>` : ""}`;
+};
+function tile(to) { if (to === "members") S.tab = "members"; else { S.tab = "data"; const k = to.split(":")[1]; if (k !== "pending") S.dataType = k; } render();
+  if (to === "data:pending") setTimeout(() => $("pending")?.scrollIntoView({ behavior:"smooth" }), 50); }
+
+tabPages.members = (t, r) => {
+  const rows = [...t.members].sort((a, b) => ["owner","admin","member"].indexOf(a.role) - ["owner","admin","member"].indexOf(b.role));
+  return `<div class="card">
+    <div class="between"><div><h2>Members</h2><p class="sm muted" style="margin:4px 0 0">${t.members.length} members${t.invites.length ? ` · ${t.invites.length} invited` : ""}</p></div>
+      ${can.invite(r) ? `<button class="btn primary" onclick="inviteModal()">＋ Invite by email</button>` : `<span class="xs muted">Only Owners and Admins can invite people.</span>`}</div>
+    <table style="margin-top:12px"><thead><tr><th>Email</th><th>Role</th><th>Joined</th><th class="right">Actions</th></tr></thead><tbody>
+    ${rows.map(m => { const me = m.id === S.me; return `<tr><td>${USERS[m.id]}${me ? ` <span class="muted">(you)</span>` : ""}</td>
+      <td>${can.changeRoles(r) && m.role !== "owner" ? `<select class="s" onchange="setRole('${m.id}',this.value)">${["admin","member"].map(x => `<option value="${x}" ${x === m.role ? "selected" : ""}>${LABEL[x]}</option>`).join("")}</select>` : badge(m.role)}</td>
+      <td class="muted">${when(m.joined)}</td>
+      <td class="right"><div class="row" style="justify-content:flex-end;gap:2px">
+        ${can.changeRoles(r) && m.role !== "owner" ? `<button class="btn ghost xs" onclick="makeOwner('${m.id}')">Make owner</button>` : ""}
+        ${!me && can.removeMember(r, m.role) ? `<button class="btn ghost xs red" onclick="removeMember('${m.id}')">Remove</button>` : ""}
+        ${me && m.role !== "owner" ? `<button class="btn ghost xs red" onclick="leaveTeam()">Leave team</button>` : ""}
+      </div></td></tr>`; }).join("")}
+    ${t.invites.map(i => `<tr><td class="muted">${i.email}</td><td><span class="row" style="gap:6px">${badge("invited")}<span class="xs muted">as ${LABEL[i.role]}</span></span></td>
+      <td class="muted">Sent ${when(i.sent)}</td><td class="right">${can.invite(r) ? `<button class="btn ghost xs red" onclick="cancelInvite('${i.id}')">Cancel invite</button>` : ""}</td></tr>`).join("")}
+    </tbody></table></div>
+  <div class="card"><h3>Who can do what</h3>
+    <table style="margin-top:8px"><thead><tr><th>Action</th>${["owner","admin","member"].map(x => `<th class="center" style="${x === r ? "" : "color:#737373"}">${LABEL[x]}${x === r ? " (you)" : ""}</th>`).join("")}</tr></thead>
+    <tbody>${PERMS.map(([a, rs]) => `<tr><td>${a}</td>${["owner","admin","member"].map(x => `<td class="center">${rs.includes(x) ? `<span class="ok">✓</span>` : `<span class="muted">—</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+};
+
+tabPages.data = (t, r) => {
+  const counts = { all:t.data.length }; t.data.forEach(d => counts[d.type] = (counts[d.type] ?? 0) + 1);
+  const filters = [["process","Processes"],["flow","Flows"], ...Object.keys(TYPE).filter(k => k !== "process" && k !== "flow" && counts[k]).map(k => [k, TYPE[k] + "s"]), ["all","All"]];
+  const q = S.q.trim().toLowerCase();
+  const rows = t.data.filter(d => (S.dataType === "all" || d.type === S.dataType) && (!q || d.name.toLowerCase().includes(q)))
+    .sort((a, b) => b.updated - a.updated);
+  const pending = t.subs.filter(s => s.status === "pending"), history = t.subs.filter(s => s.status !== "pending");
+  const who = id => id === S.me ? "You" : short(id);
+  return `<div class="card">
+    <h2>Team Data</h2><p class="sm muted" style="margin:4px 0 14px">Processes and flows shared with ${esc(t.name)}. These are read-only copies approved by an Owner or Admin.</p>
+    <div class="row"><div class="tabs small">${filters.map(([k, l]) => `<button class="${S.dataType === k ? "on" : ""}" onclick="S.dataType='${k}';render()">${l} <span class="xs" style="opacity:.6">${counts[k] ?? 0}</span></button>`).join("")}</div>
+      <input type="text" class="search" placeholder="🔍 Search by name" value="${esc(S.q)}" oninput="S.q=this.value;renderKeep(this)"></div>
+    ${rows.length ? `<table style="margin-top:8px"><thead><tr><th>Name</th><th>Type</th><th>Contributed by</th><th>Version</th><th>Updated</th><th class="right">Actions</th></tr></thead><tbody>
+      ${rows.map(d => `<tr><td><button class="link" onclick="viewData('${d.id}')">${esc(d.name)}</button></td><td class="muted">${TYPE[d.type]}</td><td class="muted">${who(d.by)}</td>
+        <td class="muted">v${d.version}</td><td class="muted">${when(d.updated)}</td>
+        <td class="right"><div class="row" style="justify-content:flex-end;gap:2px">
+          ${d.by === S.me ? `<button class="btn ghost xs" onclick="go('mydata')">My original</button>` : ""}
+          ${can.removeData(r) ? `<button class="btn ghost xs red" onclick="removeData('${d.id}')">Remove</button>` : ""}</div></td></tr>`).join("")}
+      </tbody></table>` : `<div class="empty" style="margin-top:10px">${t.data.length ? "Nothing matches this filter." : `No shared data yet. Open one of your datasets and choose <b>Submit to team</b>.`}</div>`}
+    <p class="note" style="margin-top:12px">To change a shared record, edit your own copy, then submit it again. Once approved, the team copy moves to the next version.</p>
+  </div>
+  <div class="card" id="pending"><h3>Pending review (${pending.length})</h3>
+    <p class="sm muted" style="margin:4px 0 12px">${can.review(r) ? "Approve to add these to Team Data, or reject them with a note." : "An Owner or Admin will review these."}</p>
+    ${pending.length ? pending.map(s => subRow(s, r)).join("") : `<p class="sm muted">No submissions waiting.</p>`}
+    ${history.length ? `<details style="margin-top:12px"><summary class="sm" style="font-weight:500">Recently reviewed</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${history.map(s => subRow(s)).join("")}</div></details>` : ""}
+    <p class="xs muted" style="margin:12px 0 0">Want to try it? Go to <a class="link" onclick="go('mydata')">Processes</a> (your own datasets) and press <b>Submit to team</b>.</p>
+  </div>`;
+};
+function subRow(s, r) {
+  const who = id => id === S.me ? "You" : short(id);
+  const actions = r ? `${can.review(r) ? `<button class="btn primary xs" style="padding:4px 10px" onclick="review('${s.id}',true)">Approve</button><button class="btn xs red" style="padding:4px 10px" onclick="review('${s.id}',false)">Reject</button>` : ""}
+    ${s.by === S.me ? `<button class="btn ghost xs" onclick="withdraw('${s.id}')">Withdraw</button>` : ""}` : "";
+  return `<div class="sub-item" style="margin-bottom:8px"><div class="between" style="align-items:center">
+    <div><div class="row" style="gap:6px"><b>${esc(s.name)}</b><span class="xs muted">${TYPE[s.type]}</span>${badge(s.status)}</div>
+      <div class="xs muted" style="margin-top:2px">Submitted by ${who(s.by)} · ${when(s.created)}${s.reviewer ? ` · ${s.status} by ${who(s.reviewer)} ${when(s.reviewed)}` : ""}</div>
+      ${s.note ? `<div class="xs" style="margin-top:2px">“${esc(s.note)}”</div>` : ""}
+      ${s.reviewNote ? `<div class="xs muted">Reviewer: “${esc(s.reviewNote)}”</div>` : ""}</div>
+    <div class="row">${actions}</div></div>
+    <details style="margin-top:4px"><summary class="xs muted">What's included</summary><ul class="xs muted" style="margin:4px 0 0">
+      ${s.items.map(([n, ty, root]) => `<li>${esc(n)} <span style="opacity:.7">(${TYPE[ty]}, ${root ? "submitted" : "linked"})</span></li>`).join("")}</ul></details></div>`;
+}
+
+const CAT_COLORS = { team:"#8b5cf6", member:"#0ea5e9", invitation:"#f59e0b", submission:"#f97316", data:"#10b981" };
+function feed(items) {
+  if (!items.length) return `<p class="sm muted">Nothing recorded for this filter yet.</p>`;
+  return `<ul class="feed">${items.map(a => `<li><span class="dot" style="background:${CAT_COLORS[a.cat]}"></span><span><b style="font-weight:500">${short(a.who)}</b> ${esc(a.text)}</span><span class="when" title="${new Date(a.t).toLocaleString()}">${when(a.t)}</span></li>`).join("")}</ul>`;
+}
+tabPages.activity = t => {
+  const F = [["all","All"],["data","Data"],["submission","Reviews"],["member","Members"],["invitation","Invitations"],["team","Team"]];
+  const items = S.actFilter === "all" ? t.activity : t.activity.filter(a => a.cat === S.actFilter);
+  return `<div class="card"><h2>Activity Log</h2>
+    <p class="sm muted" style="margin:4px 0 12px">Recorded automatically: who added or changed data, reviewed submissions, managed invitations, or changed members, and when. Only team members can see it, and entries can't be edited.</p>
+    <div class="tabs small" style="display:inline-flex">${F.map(([k, l]) => `<button class="${S.actFilter === k ? "on" : ""}" onclick="S.actFilter='${k}';render()">${l}</button>`).join("")}</div>
+    <div style="margin-top:8px">${feed(items)}</div></div>`;
+};
+
+// "Processes" page: the viewer's own datasets with the Submit to team bar (like a dataset detail page)
+pages.mydata = () => {
+  const list = S.mine[S.me];
+  return `<div class="card"><h2>Processes</h2><p class="sm muted" style="margin:4px 0 12px">Showing your own (private) processes. In the app, the <b>Submit to team</b> bar appears at the top of any dataset page you own.</p>
+    ${list.map(d => { const pend = Object.entries(S.teams).filter(([, t]) => t.subs.some(s => s.src === d.id && s.status === "pending")).map(([, t]) => t.name);
+      return `<div class="dsbar between" style="align-items:center;margin-bottom:8px">
+        <div><b>${esc(d.name)}</b> <span class="xs muted">${TYPE[d.type]}</span>
+          <div class="xs muted">${pend.length ? `⏳ Pending review in ${pend.map(esc).join(", ")}` : "This is your dataset. Share it with a team for review."}</div></div>
+        ${myTeams().length ? `<button class="btn xs" style="padding:4px 10px" onclick="submitModal('${d.id}')">➤ Submit to team</button>` : `<a class="link xs" onclick="go('myteams')">Create or join a team to share it</a>`}</div>`; }).join("")}</div>`;
+};
+
+// ---------------- actions ----------------
+function createTeamModal() {
+  modal(`<h2>Create team</h2><p class="sm muted" style="margin:0">You'll be the team's Owner.</p>
+    <label class="f">Team name</label><input type="text" id="tn" placeholder="e.g. Footwear LCA Group" maxlength="200">
+    <label class="f">Description</label><textarea id="td" rows="3" placeholder="What is this team working on?"></textarea>
+    <p class="err sm" id="merr"></p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="createTeam()">Create team</button></div>`);
+  setTimeout(() => $("tn").focus(), 0);
+}
+function createTeam() {
+  const n = $("tn").value.trim(); if (!n) { $("merr").textContent = "Enter a team name."; return; }
+  const k = "t" + (++S.seq);
+  S.teams[k] = { name:n, description:$("td").value.trim(), created:now(), members:[{ id:S.me, role:"owner", joined:now() }], invites:[], data:[], subs:[], activity:[] };
+  log(k, "team", `created the team "${n}"`); closeModal(); toast(`Team <b>${esc(n)}</b> created. You're the Owner.`); go("team", { team:k, tab:"overview" });
+}
+function respond(tid, iid, accept) {
+  const t = S.teams[tid], i = t.invites.find(x => x.id === iid); t.invites = t.invites.filter(x => x !== i);
+  if (accept) { t.members.push({ id:S.me, role:i.role, joined:now() }); log(tid, "invitation", `accepted the invitation (as ${i.role})`); log(tid, "member", `joined the team as ${i.role}`); toast(`You joined <b>${esc(t.name)}</b>`); }
+  else { log(tid, "invitation", "declined the invitation"); toast(`Declined the invitation to ${esc(t.name)}`); }
+  render();
+}
+function editTeamModal() {
+  const t = team();
+  modal(`<h2>Edit team</h2><p class="sm muted" style="margin:0">Changes are recorded in the activity log.</p>
+    <label class="f">Team name</label><input type="text" id="en" value="${esc(t.name)}">
+    <label class="f">Description</label><textarea id="ed" rows="4">${esc(t.description)}</textarea><p class="err sm" id="merr"></p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveTeam()">Save</button></div>`);
+}
+function saveTeam() {
+  const t = team(), n = $("en").value.trim(), d = $("ed").value.trim(); if (!n) { $("merr").textContent = "Enter a team name."; return; }
+  if (n !== t.name) log(S.team, "team", `renamed the team from "${t.name}" to "${n}"`); else if (d !== t.description) log(S.team, "team", "edited the team description");
+  t.name = n; t.description = d; closeModal(); toast("Team updated"); render();
+}
+function deleteTeam() {
+  const t = team();
+  modal(`<h2>Delete ${esc(t.name)}?</h2><p class="sm muted">Its members, shared data and activity log will be removed. Members' own datasets are not affected.</p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn redfill" onclick="doDelete()">Delete team</button></div>`);
+}
+function doDelete() { const n = team().name; delete S.teams[S.team]; closeModal(); toast(`Deleted ${esc(n)}`); go("myteams"); }
+function inviteModal() {
+  const r = roleIn(team());
+  modal(`<h2>Invite by email</h2><p class="sm muted" style="margin:0">They'll see the invitation on their My Teams page after signing in with this email, and can accept or decline it.</p>
+    <label class="f">Email</label><input type="email" id="ie" placeholder="name@fitnyc.edu">
+    <label class="f">Role</label><select class="f" id="ir"><option value="member">Member: view and submit data</option>${can.inviteAdmins(r) ? `<option value="admin">Admin: also invite, remove Members and review</option>` : ""}</select>
+    <p class="xs muted" style="margin:8px 0 0">Tip: chau@fitnyc.edu is already invited. Switch "View as" to Chau to accept it.</p>
+    <p class="err sm" id="merr"></p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="sendInvite()">Send invite</button></div>`);
+  setTimeout(() => $("ie").focus(), 0);
+}
+function sendInvite() {
+  const t = team(), e = $("ie").value.trim().toLowerCase(), role = $("ir").value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $("merr").textContent = "Enter a valid email address."; return; }
+  if (t.members.some(m => USERS[m.id] === e)) { $("merr").textContent = "That person is already a member."; return; }
+  if (t.invites.some(i => i.email === e)) { $("merr").textContent = "That person already has a pending invitation."; return; }
+  t.invites.push({ id:"i" + (++S.seq), email:e, role, sent:now() }); log(S.team, "invitation", `invited ${e} as ${role}`);
+  closeModal(); toast(`Invitation sent to ${esc(e)}. They'll see it on their My Teams page.`); render();
+}
+function cancelInvite(id) { const t = team(), i = t.invites.find(x => x.id === id); t.invites = t.invites.filter(x => x !== i); log(S.team, "invitation", `cancelled the invitation for ${i.email}`); toast(`Invitation for ${esc(i.email)} cancelled.`); render(); }
+function setRole(id, role) { const m = team().members.find(x => x.id === id), old = m.role; m.role = role; log(S.team, "member", `changed ${USERS[id]}'s role from ${old} to ${role}`); toast(`${USERS[id]} is now ${LABEL[role]}.`); render(); }
+function makeOwner(id) {
+  modal(`<h2>Make ${USERS[id]} the Owner?</h2><p class="sm muted">You will become an Admin. Only the Owner can edit the team, change roles and delete it.</p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="doMakeOwner('${id}')">Transfer ownership</button></div>`);
+}
+function doMakeOwner(id) { const t = team(); t.members.find(m => m.id === S.me).role = "admin"; const m = t.members.find(x => x.id === id), old = m.role; m.role = "owner";
+  log(S.team, "member", `changed ${USERS[S.me]}'s role from owner to admin`); log(S.team, "member", `changed ${USERS[id]}'s role from ${old} to owner`); closeModal(); toast(`${USERS[id]} is now the Owner.`); render(); }
+function removeMember(id) {
+  modal(`<h2>Remove ${USERS[id]}?</h2><p class="sm muted">They'll lose access to ${esc(team().name)}. Data they shared stays in the team.</p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn redfill" onclick="doRemove('${id}')">Remove</button></div>`);
+}
+function doRemove(id) { const t = team(); t.members = t.members.filter(m => m.id !== id); log(S.team, "member", `removed ${USERS[id]} from the team`); closeModal(); toast(`${USERS[id]} was removed.`); render(); }
+function leaveTeam() {
+  modal(`<h2>Leave ${esc(team().name)}?</h2><p class="sm muted">You'll need a new invitation to rejoin.</p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn redfill" onclick="doLeave()">Leave team</button></div>`);
+}
+function doLeave() { const t = team(); t.members = t.members.filter(m => m.id !== S.me); log(S.team, "member", "left the team"); closeModal(); toast(`You left ${esc(t.name)}`); go("myteams"); }
+function viewData(id) {
+  const d = team().data.find(x => x.id === id), who = x => x === S.me ? "You" : short(x);
+  modal(`<h2>${esc(d.name)}</h2><p class="sm muted" style="margin:0 0 10px">${TYPE[d.type]} · v${d.version} · contributed by ${who(d.by)} · approved by ${who(d.approvedBy)}</p>
+    <pre>${esc(JSON.stringify(d.payload, null, 2))}</pre><div class="foot"><button class="btn" onclick="closeModal()">Close</button></div>`, true);
+}
+function removeData(id) {
+  const d = team().data.find(x => x.id === id);
+  modal(`<h2>Remove "${esc(d.name)}" from team data?</h2><p class="sm muted">The contributor's own copy is not affected.</p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn redfill" onclick="doRemoveData('${id}')">Remove</button></div>`);
+}
+function doRemoveData(id) { const t = team(), d = t.data.find(x => x.id === id); t.data = t.data.filter(x => x !== d); log(S.team, "data", `removed ${d.type} "${d.name}" from team data`); closeModal(); toast(`Removed "${esc(d.name)}" from team data.`); render(); }
+function review(sid, approve) {
+  const s = team().subs.find(x => x.id === sid);
+  if (!approve) {
+    modal(`<h2>Reject "${esc(s.name)}"?</h2><label class="f">Reason (optional)</label><textarea id="rn" rows="3" placeholder="e.g. Please add the data source"></textarea>
+      <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn redfill" onclick="doReview('${sid}',false)">Reject</button></div>`);
+  } else doReview(sid, true);
+}
+function doReview(sid, approve) {
+  const t = team(), s = t.subs.find(x => x.id === sid);
+  s.status = approve ? "approved" : "rejected"; s.reviewer = S.me; s.reviewed = now(); s.reviewNote = approve ? "" : ($("rn")?.value.trim() ?? "");
+  const extra = s.items.length - 1;
+  log(S.team, "submission", `${approve ? "approved" : "rejected"} ${USERS[s.by]}'s ${s.type} "${s.name}"${approve && extra ? ` (+${extra} linked datasets)` : ""}`);
+  if (approve) {
+    [...s.items].reverse().forEach(([name, type]) => {
+      const key = s.src + ":" + name, ex = t.data.find(d => d.key === key || (d.src === s.src && d.name === name));
+      if (ex) { ex.version++; ex.updated = now(); ex.by = s.by; ex.approvedBy = S.me; log(S.team, "data", `updated ${type} "${name}" to version ${ex.version}`); }
+      else { t.data.push({ id:"d" + (++S.seq), key, type, name, by:s.by, approvedBy:S.me, version:1, updated:now(), src:s.src, payload:{ note:"Snapshot copied from the contributor's dataset at approval time." } }); log(S.team, "data", `added ${type} "${name}" to team data`); }
+    });
+  }
+  closeModal(); toast(`${approve ? "Approved" : "Rejected"} "${esc(s.name)}".`); render();
+}
+function withdraw(sid) { const s = team().subs.find(x => x.id === sid); s.status = "withdrawn"; s.reviewed = now(); log(S.team, "submission", `withdrew ${USERS[s.by]}'s ${s.type} "${s.name}"`); toast(`Withdrew "${esc(s.name)}".`); render(); }
+function submitModal(did) {
+  const d = S.mine[S.me].find(x => x.id === did);
+  modal(`<h2>Submit to team</h2><p class="sm muted" style="margin:0">An Owner or Admin reviews <b>${esc(d.name)}</b> before it appears in Team Data. Your own copy stays private and editable.</p>
+    <label class="f">Team</label><select class="f" id="st">${myTeams().map(([k, t]) => `<option value="${k}" ${k === S.team ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
+    ${d.links.length ? `<label class="f">Also included automatically</label><ul class="sm muted" style="margin:0">${d.links.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+      <p class="xs muted" style="margin:6px 0 0">Your private flows, units and other linked records are included so the team copy stays complete. Public records are linked, not copied.</p>` : ""}
+    <label class="f">Note for reviewers (optional)</label><textarea id="sn" rows="3" placeholder="What changed, sources used, anything to check…"></textarea>
+    <p class="err sm" id="merr"></p>
+    <div class="foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="doSubmit('${did}')">Submit for review</button></div>`);
+}
+function doSubmit(did) {
+  const d = S.mine[S.me].find(x => x.id === did), k = $("st").value, t = S.teams[k];
+  if (t.subs.some(s => s.src === did && s.status === "pending")) { $("merr").textContent = "This dataset already has a pending submission for this team."; return; }
+  t.subs.unshift({ id:"s" + (++S.seq), type:d.type, name:d.name, by:S.me, status:"pending", note:$("sn").value.trim(), created:now(), src:did,
+    items:[[d.name, d.type, true], ...d.links.map(l => [l.replace(/ \(flow\)$/, ""), "flow", false])] });
+  log(k, "submission", `submitted ${d.type} "${d.name}" for review`);
+  closeModal(); toast(`Submitted <b>${esc(d.name)}</b> to ${esc(t.name)} for review`); go("team", { team:k, tab:"data" });
+  setTimeout(() => $("pending")?.scrollIntoView({ behavior:"smooth" }), 50);
+}
+
+// ---------------- render ----------------
+function render() {
+  $("who").value = S.me;
+  $("side").innerHTML = sidebar();
+  $("main").innerHTML = pages[S.page]();
+}
+function renderKeep(input) { const pos = input.selectionStart; render(); const el = document.querySelector(".search"); el.focus(); el.setSelectionRange(pos, pos); }
+render();
+</script>
+</body>
+</html>
